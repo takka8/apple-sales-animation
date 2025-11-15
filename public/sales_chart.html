@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>売上推移グラフ</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+            font-size: 2em;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 500px;
+            padding: 20px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            border-bottom: 3px solid #333;
+            border-left: 3px solid #333;
+        }
+
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 9%;
+            position: relative;
+        }
+
+        .bar {
+            width: 100%;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px 8px 0 0;
+            position: relative;
+            transform-origin: bottom;
+            height: 0;
+            transition: height 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 -5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .bar.animate {
+            height: var(--target-height);
+        }
+
+        .value {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: #667eea;
+            font-size: 0.9em;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            transition-delay: 1.5s;
+            white-space: nowrap;
+        }
+
+        .bar.animate .value {
+            opacity: 1;
+        }
+
+        .year {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #333;
+            font-size: 1em;
+        }
+
+        button {
+            display: block;
+            margin: 30px auto 0;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 年間売上推移 (2016-2024)</h1>
+        <div class="chart-container" id="chartContainer">
+        </div>
+        <button onclick="animateChart()">再アニメーション</button>
+    </div>
+
+    <script>
+        const salesData = [
+            { year: 2016, usd: 215.6, jpy: 32.34 },
+            { year: 2017, usd: 229.2, jpy: 34.38 },
+            { year: 2018, usd: 265.6, jpy: 39.84 },
+            { year: 2019, usd: 260.2, jpy: 39.03 },
+            { year: 2020, usd: 274.5, jpy: 41.18 },
+            { year: 2021, usd: 365.8, jpy: 54.87 },
+            { year: 2022, usd: 394.0, jpy: 59.10 },
+            { year: 2023, usd: 383.0, jpy: 57.45 },
+            { year: 2024, usd: 391.0, jpy: 58.65 }
+        ];
+
+        const maxValue = Math.max(...salesData.map(d => d.usd));
+        const chartContainer = document.getElementById('chartContainer');
+
+        function createChart() {
+            chartContainer.innerHTML = '';
+
+            salesData.forEach((data, index) => {
+                const barWrapper = document.createElement('div');
+                barWrapper.className = 'bar-wrapper';
+
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                const heightPercent = (data.usd / maxValue) * 100;
+                bar.style.setProperty('--target-height', `${heightPercent}%`);
+
+                const value = document.createElement('div');
+                value.className = 'value';
+                value.textContent = `${data.usd}B$`;
+
+                const year = document.createElement('div');
+                year.className = 'year';
+                year.textContent = data.year;
+
+                bar.appendChild(value);
+                barWrapper.appendChild(bar);
+                barWrapper.appendChild(year);
+                chartContainer.appendChild(barWrapper);
+            });
+        }
+
+        function animateChart() {
+            createChart();
+
+            const bars = document.querySelectorAll('.bar');
+            bars.forEach((bar, index) => {
+                setTimeout(() => {
+                    bar.classList.add('animate');
+                }, index * 100);
+            });
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(animateChart, 300);
+        });
+    </script>
+</body>
+</html>
